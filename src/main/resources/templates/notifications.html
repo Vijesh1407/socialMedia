@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - IG</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .notification-item-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #efefef;
+        }
+        .notification-item-wrapper:last-child {
+            border-bottom: none;
+        }
+        .notification-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-delete-notification {
+            background: none;
+            border: none;
+            color: #8e8e8e;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            margin-left: 10px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .btn-delete-notification:hover {
+            color: #ed4956;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/home}" class="nav-logo">
+                <h2>IG</h2>
+            </a>
+            <div class="nav-title">
+                <h3>Notifications</h3>
+            </div>
+            <div class="nav-icons">
+                <a th:href="@{/home}" class="nav-icon">Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="notifications-container">
+        <div class="notifications-list">
+            <h2>Recent Activity</h2>
+            
+            <div th:if="${notifications.isEmpty()}" class="no-notifications">
+                <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#8e8e8e" stroke-width="1">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <p>No notifications yet</p>
+                <p style="font-size: 14px; margin-top: 10px;">When someone likes or comments on your posts, you'll see them here.</p>
+            </div>
+            
+            <!-- Loop through notifications and add delete option -->
+            <div th:each="notification : ${notifications}" class="notification-item-wrapper">
+                <div class="notification-item">
+                    <a th:href="@{'/profile/' + ${notification.actor.username}}" class="notification-avatar">
+                        <img th:src="${notification.actor.profilePicture != null ? notification.actor.profilePicture : '/images/default-avatar.png'}" 
+                             alt="Profile">
+                    </a>
+                    
+                    <div class="notification-content">
+                        <!-- Like Notification -->
+                        <div th:if="${notification.type == 'LIKE'}">
+                            <a th:href="@{'/profile/' + ${notification.actor.username}}" class="notification-username" 
+                               th:text="${notification.actor.username}"></a>
+                            <span> liked your post</span>
+                        </div>
+                        
+                        <!-- Comment Notification -->
+                        <div th:if="${notification.type == 'COMMENT'}">
+                            <a th:href="@{'/profile/' + ${notification.actor.username}}" class="notification-username" 
+                               th:text="${notification.actor.username}"></a>
+                            <span> commented on your post</span>
+                        </div>
+                        
+                        <!-- Follow Notification -->
+                        <div th:if="${notification.type == 'FOLLOW'}">
+                            <a th:href="@{'/profile/' + ${notification.actor.username}}" class="notification-username" 
+                               th:text="${notification.actor.username}"></a>
+                            <span> started following you</span>
+                        </div>
+                        
+                        <div class="notification-time" th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy HH:mm')}"></div>
+                    </div>
+                    
+                    <!-- Post Thumbnail (for like and comment notifications) -->
+                    <a th:if="${notification.post != null}" 
+                       th:href="@{'/post/' + ${notification.post.id}}" 
+                       class="notification-image">
+                        <img th:src="${notification.post.imageUrl}" alt="Post">
+                    </a>
+                </div>
+
+                <!-- Delete Notification Button -->
+                <form th:action="@{'/notification/delete/' + ${notification.id}}" method="post" 
+                      onsubmit="return confirm('Delete this notification?');" style="display: inline;">
+                    <button type="submit" class="btn-delete-notification">×</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

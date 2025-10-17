@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - IG</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="ig-logo">
+                <h1>IG</h1>
+            </div>
+            
+            <p class="signup-subtitle">Sign up to see photos and videos from your friends.</p>
+            
+            <button class="btn-social google">
+                <span>🌐</span> Sign up with Gmail
+            </button>
+            <button class="btn-social instagram">
+                <span>📷</span> Sign up with Instagram
+            </button>
+            
+            <div class="divider">
+                <span>OR</span>
+            </div>
+            
+            <form th:action="@{/signup}" method="post" th:object="${registrationDto}">
+                <div th:if="${error}" class="error-message">
+                    <p th:text="${error}"></p>
+                </div>
+                
+                <input type="text" th:field="*{fullName}" placeholder="Full Name" required>
+                <input type="text" th:field="*{username}" placeholder="Username" required>
+                <input type="email" th:field="*{email}" placeholder="Email" required>
+                <input type="text" th:field="*{phoneNumber}" placeholder="Phone Number (optional)">
+                <input type="date" th:field="*{dateOfBirth}" placeholder="Date of Birth" required>
+                <input type="password" th:field="*{password}" placeholder="Password" required minlength="6">
+                <input type="password" th:field="*{confirmPassword}" placeholder="Confirm Password" required minlength="6">
+                
+                <p class="terms-text">
+                    By signing up, you agree to our Terms, Data Policy and Cookies Policy.
+                </p>
+                
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+        </div>
+        
+        <div class="auth-box signup-link">
+            <p>Have an account? <a th:href="@{/login}">Log in</a></p>
+        </div>
+    </div>
+</body>
+</html>

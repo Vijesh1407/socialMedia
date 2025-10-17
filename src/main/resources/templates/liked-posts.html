@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liked Posts - IG</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/home}" class="nav-logo">
+                <h2>IG</h2>
+            </a>
+            <div class="nav-title">
+                <h3>Liked Posts</h3>
+            </div>
+            <div class="nav-icons">
+                <a th:href="@{/profile}" class="nav-icon">Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="home-container">
+        <div class="feed">
+            <div th:if="${posts.isEmpty()}" class="no-posts">
+                <p>You haven't liked any posts yet!</p>
+                <a th:href="@{/home}" class="btn-primary">Explore Posts</a>
+            </div>
+            
+            <div class="post-card" th:each="post : ${posts}">
+                <div class="post-header">
+                    <div class="post-user-info">
+                        <div class="profile-pic-small">
+                            <img th:src="${post.user.profilePicture != null ? post.user.profilePicture : '/images/default-avatar.png'}" 
+                                 alt="Profile">
+                        </div>
+                        <a th:href="@{'/profile/' + ${post.user.username}}" class="username" th:text="${post.user.username}"></a>
+                    </div>
+                </div>
+                
+                <div class="post-image">
+                    <img th:src="${post.imageUrl}" alt="Post image">
+                </div>
+                
+                <div class="post-actions">
+                    <div class="action-buttons">
+                        <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" style="display: inline;">
+                            <button type="submit" class="action-btn like-btn liked">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ed4956" stroke="currentColor" style="color: #ed4956;">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="post-info">
+                    <div class="likes-count">
+                        <strong th:text="${post.likes.size()} + ' likes'">0 likes</strong>
+                    </div>
+                    <div class="post-caption" th:if="${post.caption != null and !post.caption.isEmpty()}">
+                        <strong th:text="${post.user.username}"></strong>
+                        <span th:text="${post.caption}"></span>
+                    </div>
+                    <div class="post-time" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

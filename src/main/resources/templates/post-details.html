@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post - IG</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .post-details-container {
+            max-width: 630px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .post-details-card {
+            background: white;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .post-details-image img {
+            width: 100%;
+            display: block;
+        }
+        .post-details-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #efefef;
+        }
+        .post-details-caption {
+            padding: 16px;
+            font-size: 14px;
+        }
+        .post-details-caption strong {
+            margin-right: 8px;
+        }
+        .post-details-actions {
+            padding: 0 16px 8px;
+            border-bottom: 1px solid #efefef;
+        }
+        .post-details-comment-form {
+            padding: 8px 16px 16px;
+        }
+        .post-details-comment-form form {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+        }
+        .post-details-likes-link {
+            display: block;
+            text-decoration: none;
+            color: #262626;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .view-comments-link {
+            display: block;
+            text-decoration: none;
+            color: #8e8e8e;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Mobile Adjustments for Single Column */
+        @media (min-width: 768px) {
+            .post-details-card {
+                display: flex;
+                flex-direction: column; /* Force single column on this page for mobile-like feel */
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/home}" class="nav-logo">
+                <h2>IG</h2>
+            </a>
+            <div class="nav-title">
+                <h3>Post</h3>
+            </div>
+            <div class="nav-icons">
+                <a th:href="@{/profile}" class="nav-icon">Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="post-details-container">
+        <div class="post-details-card">
+            
+            <!-- Post Header with User Info -->
+            <div class="post-details-header">
+                <div class="post-user-info">
+                    <div class="profile-pic-small">
+                        <img th:src="${post.user.profilePicture != null ? post.user.profilePicture : '/images/default-avatar.png'}" 
+                             alt="Profile">
+                    </div>
+                    <a th:href="@{'/profile/' + ${post.user.username}}" class="username" th:text="${post.user.username}"></a>
+                </div>
+            </div>
+            
+            <!-- Post Image -->
+            <div class="post-details-image">
+                <img th:src="${post.imageUrl}" alt="Post image">
+            </div>
+            
+            <!-- Actions (Like, Save) -->
+            <div class="post-details-actions">
+                <div class="action-buttons">
+                    <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" style="display: inline;">
+                        <input type="hidden" name="returnUrl" th:value="@{'/post/' + ${post.id}}">
+                        <button type="submit" class="action-btn like-btn" 
+                                th:classappend="${isLiked} ? 'liked' : ''">
+                            <svg width="24" height="24" viewBox="0 0 24 24" 
+                                 th:attr="fill=${isLiked} ? '#ed4956' : 'none'" 
+                                 stroke="currentColor"
+                                 th:style="${isLiked} ? 'color: #ed4956;' : ''">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                    
+                    <a th:href="@{'/post/' + ${post.id} + '/comments'}" class="action-btn comment-btn-link">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </a>
+                    
+                    <form th:action="@{'/post/' + ${post.id} + '/save'}" method="post" style="display: inline;">
+                        <input type="hidden" name="returnUrl" th:value="'/post/' + ${post.id}">
+                        <button type="submit" class="action-btn save-btn"
+                                th:classappend="${isSaved} ? 'saved' : ''">
+                            <svg width="24" height="24" viewBox="0 0 24 24" 
+                                 th:attr="fill=${isSaved} ? 'currentColor' : 'none'"
+                                 stroke="currentColor">
+                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Likes Count is now a link to the likes page -->
+                <a th:href="@{'/post/' + ${post.id} + '/likes'}" class="post-details-likes-link">
+                    <strong th:text="${likes.size()} + ' likes'">0 likes</strong>
+                </a>
+                
+                <div class="post-time" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy HH:mm')}"></div>
+            </div>
+            
+            <!-- Post Caption -->
+            <div class="post-details-caption" th:if="${post.caption != null and !post.caption.isEmpty()}" style="padding-bottom: 0;">
+                <strong th:text="${post.user.username}"></strong>
+                <span th:text="${post.caption}"></span>
+            </div>
+            
+            <!-- Comments Link -->
+            <a th:href="@{'/post/' + ${post.id} + '/comments'}" class="view-comments-link" style="padding: 0 16px 16px;">
+                View all <span th:text="${comments.size()}">0</span> comments
+            </a>
+
+            <!-- Add Comment Form -->
+            <div class="post-details-comment-form">
+                <form th:action="@{'/post/' + ${post.id} + '/comment'}" method="post">
+                    <input type="hidden" name="returnUrl" th:value="@{'/post/' + ${post.id}}">
+                    <input type="text" name="content" placeholder="Add a comment..." class="comment-input" required>
+                    <button type="submit" class="btn-post-comment">Post</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

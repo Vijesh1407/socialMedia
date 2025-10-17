@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Likes on Post - IG</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/home}" class="nav-logo">
+                <h2>IG</h2>
+            </a>
+            <div class="nav-title">
+                <h3>Post Likes</h3>
+            </div>
+            <div class="nav-icons">
+                <a th:href="@{'/post/' + ${post.id}}" class="nav-icon">Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="notifications-container">
+        <div class="notifications-list">
+            <h2 th:text="${post.user.username} + '\'s Post Likes'"></h2>
+            
+            <div th:if="${likes.isEmpty()}" class="no-notifications">
+                <p>No likes on this post yet.</p>
+            </div>
+            
+            <div class="users-list">
+                <div class="user-item" th:each="like : ${likes}">
+                    <a th:href="@{'/profile/' + ${like.user.username}}" class="user-link">
+                        <div class="profile-pic-small">
+                            <img th:src="${like.user.profilePicture != null ? like.user.profilePicture : '/images/default-avatar.png'}" 
+                                 alt="Profile">
+                        </div>
+                        <div class="user-info">
+                            <div class="user-username" th:text="${like.user.username}"></div>
+                            <div class="user-fullname" th:text="${like.user.fullName}"></div>
+                        </div>
+                    </a>
+                    
+                    <!-- Only show follow/unfollow button if it's not the current user -->
+                    <div class="user-action" th:if="${!like.user.id.equals(currentUser.id)}">
+                        <form th:if="${!followStatusMap.get(like.user.id)}"
+                              th:action="@{'/follow/' + ${like.user.id}}" method="post">
+                            <input type="hidden" name="returnUrl" th:value="@{'/post/' + ${post.id} + '/likes'}">
+                            <button type="submit" class="btn-follow">Follow</button>
+                        </form>
+                        
+                        <form th:if="${followStatusMap.get(like.user.id)}"
+                              th:action="@{'/unfollow/' + ${like.user.id}}" method="post">
+                            <input type="hidden" name="returnUrl" th:value="@{'/post/' + ${post.id} + '/likes'}">
+                            <button type="submit" class="btn-following">Following</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
